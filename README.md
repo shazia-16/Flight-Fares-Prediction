@@ -1,5 +1,7 @@
 # Flight-Fares-Prediction
 
+While planning a trip to visit my sister in the United States, I noticed how significantly flight ticket prices can vary depending on factors such as airline, route, travel date, and duration. This sparked my interest in exploring whether machine learning could be used to estimate airfare based on historical flight data. To investigate this real-world problem, I built a Flight Fare Prediction Model that analyzes key travel attributes and predicts ticket prices using regression algorithms.
+
 I built a machine learning model to predict flight fares. After cleaning and preprocessing the data, I extracted useful features like journey time, duration, and airline, and trained multiple regression models. Among them, the XGBoost Regressor gave the best performance in accurately estimating flight ticket prices.
 
 ## Dataset
