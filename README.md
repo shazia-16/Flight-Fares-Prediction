@@ -1,6 +1,6 @@
-# Flight Fare Prediction
+# Flight-Fares-Prediction
 
-A machine learning project that predicts flight ticket prices in INR using route, airline, timing, and trip details.
+I built a machine learning model to predict flight fares. After cleaning and preprocessing the data, I extracted useful features like journey time, duration, and airline, and trained multiple regression models. Among them, the XGBoost Regressor gave the best performance in accurately estimating flight ticket prices.
 
 ## Dataset
 
@@ -12,7 +12,7 @@ This project uses the [Flight Price Prediction dataset on Kaggle](https://www.ka
 ## Project Structure
 
 ```
-FlightFaresModel/
+Flight-Fares-Prediction/
 ├── FlightFares.ipynb      # Main notebook (full pipeline)
 ├── train_model.py         # Train and save the model from the command line
 ├── predict.py             # Simple predict_fare() function
