@@ -1,114 +1,76 @@
-# Flight-Fares-Prediction
+# Flight Fare Prediction
 
-While planning a trip to visit my sister in the United States, I noticed how significantly flight ticket prices can vary depending on factors such as airline, route, travel date, and duration. This sparked my interest in exploring whether machine learning could be used to estimate airfare based on historical flight data. To investigate this real-world problem, I built a Flight Fare Prediction Model that analyzes key travel attributes and predicts ticket prices using regression algorithms.
-
-I built a machine learning model to predict flight fares. After cleaning and preprocessing the data, I extracted useful features like journey time, duration, and airline, and trained multiple regression models. Among them, the XGBoost Regressor gave the best performance in accurately estimating flight ticket prices.
+While planning a trip to visit my sister in the United States, I noticed how much flight ticket prices vary with airline, route, travel date, and duration. This led me to explore whether machine learning could estimate airfare from historical flight data.
 
 ## Dataset
 
-This project uses the [Flight Price Prediction dataset on Kaggle](https://www.kaggle.com/datasets/shubhambathwal/flight-price-prediction).
+[Flight Price Prediction dataset on Kaggle](https://www.kaggle.com/datasets/shubhambathwal/flight-price-prediction)
 
 1. Download the dataset from Kaggle.
-2. Place `Clean_Dataset.csv` in the project root folder (same folder as the notebook).
+2. Place `Clean_Dataset.csv` in the project root folder.
+
+## Pipeline
+
+1. Drop the row index and flight number, then remove duplicates and missing values (`253,792` rows remain).
+2. Use 9 features: `airline`, `source_city`, `destination_city`, `stops`, `departure_time`, `arrival_time`, `duration`, `days_left`, and `class` (target: `price` in INR).
+3. Label-encode the categorical features and map `stops` to `0`, `1`, and `2`.
+4. Split the data **80/20** (`random_state=42`).
+5. Compare **Linear Regression**, **Random Forest**, and **XGBoost**.
+6. Tune XGBoost with 3-fold `GridSearchCV` on a 50,000-row training sample, then retrain on the full training set.
+
+## Results (Test Set)
+
+| Model | MAE (INR) | RMSE (INR) | R² |
+| :--- | :---: | :---: | :---: |
+| **Random Forest** | **913** | **2,319** | **0.985** |
+| **XGBoost (tuned)** | 1,328 | 2,426 | 0.984 |
+| **XGBoost (default)** | 1,566 | 2,734 | 0.980 |
+| **Linear Regression** | 3,815 | 6,058 | 0.901 |
+
+> **Note:** Random Forest achieved the lowest error overall (`MAE = 913 INR`, `R² = 0.985`). The serialized model saved and used by `predict.py` is the tuned XGBoost model (`flight_fare_model.pkl`).
 
 ## Project Structure
 
-```
-Flight-Fares-Prediction/
-├── FlightFares.ipynb      # Main notebook (full pipeline)
-├── train_model.py         # Train and save the model from the command line
-├── predict.py             # Simple predict_fare() function
-├── Clean_Dataset.csv      # Kaggle dataset (download separately for GitHub)
-├── flight_fare_model.pkl  # Saved model (created after training)
-├── requirements.txt
-└── README.md
-```
-
-## Setup
-
-```bash
-pip install -r requirements.txt
-```
+    Flight-Fares-Prediction/
+    ├── FlightFares.ipynb      # Full EDA, model comparison, tuning & evaluation notebook
+    ├── train_model.py         # Train and save flight_fare_model.pkl from the command line
+    ├── predict.py             # Inference script with predict_fare() helper
+    ├── Clean_Dataset.csv      # Kaggle dataset (download separately)
+    ├── flight_fare_model.pkl  # Saved model artifact (generated after training)
+    ├── requirements.txt       # Python dependencies
+    └── README.md              # Project documentation
 
 ## How to Run
 
-1. Open `FlightFares.ipynb` in Jupyter Notebook or VS Code.
-2. Run all cells from top to bottom.
-3. The notebook will:
-   - Load and clean the data
-   - Engineer features (airline, stops, duration, cities, time, days left)
-   - Split data into train/test sets (80/20)
-   - Train and compare **Linear Regression**, **Random Forest**, and **XGBoost**
-   - Evaluate models with **MAE**, **RMSE**, and **R²**
-   - Tune XGBoost hyperparameters with `GridSearchCV`
-   - Save the final tuned model as `flight_fare_model.pkl`
+1. **Install dependencies and run scripts**
 
-## Models Used
+       pip install -r requirements.txt
+       python train_model.py   # trains and saves flight_fare_model.pkl
+       python predict.py       # runs a sample prediction
 
-| Model | Purpose |
-|-------|---------|
-| Linear Regression | Baseline linear model |
-| Random Forest Regressor | Ensemble tree model |
-| XGBoost Regressor | Gradient boosting (tuned and saved) |
+2. **Or run the notebook**
 
-## Features
+   Open `FlightFares.ipynb` in Jupyter Notebook, VS Code, or Google Colab and run all cells from top to bottom.
 
-- `airline` — airline name (label encoded)
-- `source_city` — departure city (label encoded)
-- `destination_city` — arrival city (label encoded)
-- `stops` — number of stops (0, 1, 2+)
-- `departure_time` — time of departure (label encoded)
-- `arrival_time` — time of arrival (label encoded)
-- `duration` — flight duration in hours
-- `days_left` — days until departure
-- `class` — Economy or Business (label encoded)
+3. **Use `predict_fare()` in Python**
 
-**Target:** `price` (ticket price in INR)
+       from predict import predict_fare
 
-## Train and Predict from Python
+       flight = {
+           "airline": "Vistara",
+           "source_city": "Delhi",
+           "destination_city": "Mumbai",
+           "stops": "zero",
+           "departure_time": "Morning",
+           "arrival_time": "Afternoon",
+           "duration": 2.25,
+           "days_left": 1,
+           "class": "Economy",
+       }
 
-Train and save the model:
+       price = predict_fare(flight)
+       print(price)
 
-```bash
-python train_model.py
-```
+## Tools
 
-Make a prediction:
-
-```python
-from predict import predict_fare
-
-flight = {
-    "airline": "Vistara",
-    "source_city": "Delhi",
-    "destination_city": "Mumbai",
-    "stops": "zero",
-    "departure_time": "Morning",
-    "arrival_time": "Afternoon",
-    "duration": 2.25,
-    "days_left": 1,
-    "class": "Economy",
-}
-
-price = predict_fare(flight)
-print(price)
-```
-
-Or run the sample prediction directly:
-
-```bash
-python predict.py
-```
-
-## Tools & Libraries
-
-- Python
-- pandas, NumPy
-- scikit-learn
-- XGBoost
-- matplotlib, seaborn
-- Jupyter Notebook
-
-## Author
-
-Built as a resume ML project demonstrating data cleaning, feature engineering, model comparison, hyperparameter tuning, and model deployment basics.
+Python, Pandas, NumPy, Scikit-learn, XGBoost, Matplotlib, Seaborn, Jupyter
